@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="1000"
+   height="605.961"
+   id="svg2"
+   sodipodi:version="0.32"
+   inkscape:version="0.91 r13725"
+   version="1.0"
+   inkscape:output_extension="org.inkscape.output.svg.inkscape"
+   sodipodi:docname="Sky 2009.svg">
+  <metadata
+     id="metadata9">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs7" />
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1366"
+     inkscape:window-height="705"
+     id="namedview5"
+     showgrid="false"
+     inkscape:zoom="0.25910595"
+     inkscape:cx="321.14939"
+     inkscape:cy="-40.473203"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-426.36532,-159.1835)">
+    <path
+       id="path5944"
+       d="m 862.54153,593.76284 c 0,31.59237 -12.3745,49.52612 -73.76089,49.52612 -8.06921,0 -15.08242,-0.48477 -22.06852,-1.45398 l 0,-417.81461 c 0,-31.70594 10.74968,-64.83639 72.67745,-64.83639 8.09699,0 15.62448,0.71225 23.15196,2.42351 l 0,432.15535 z M 731.15817,530.49467 c 0,58.73506 -38.23442,101.70293 -115.78668,110.11382 -56.53969,6.07352 -138.39727,-1.02649 -177.1459,-5.44569 -1.62484,-6.35825 -2.70762,-14.2566 -2.70762,-20.61455 0,-51.32148 27.45694,-63.18208 53.85857,-63.18208 26.91554,0 69.45526,4.90398 101.24564,4.90398 34.44336,0 45.22048,-11.74637 45.22048,-23.03806 0,-14.76855 -13.99931,-20.89902 -40.91485,-26.00296 l -74.33043,-14.28411 c -61.38638,-11.83275 -94.23206,-54.28638 -94.23206,-99.45028 0,-55.08505 38.77614,-101.07474 115.24495,-109.42839 57.62248,-6.35828 128.16151,0.74172 166.93765,5.44537 1.59736,6.61523 2.13908,13.0301 2.13908,19.64534 0,51.3781 -26.91587,62.46916 -53.31754,62.46916 -19.36057,0 -50.6089,-3.70662 -86.13537,-3.70662 -36.09535,0 -51.1781,10.00795 -51.1781,22.06852 0,12.80265 14.54103,17.93411 36.63707,22.06855 l 71.08039,13.03044 c 72.16354,13.25729 103.38472,54.57085 103.38472,105.40756 m 388.78913,224.98795 c 8.097,4.24831 24.2354,9.09566 45.2483,9.63705 35.5262,0.6851 54.9142,-12.77315 69.4553,-44.96353 l 191.7144,-427.25137 c -7.5291,-4.16193 -25.3185,-8.89537 -39.8595,-9.06623 -24.2351,-0.54139 -57.6225,4.36258 -78.6079,54.71452 l -61.9278,146.43666 -121.7172,-198.01509 c -8.0691,-2.42351 -26.9158,-5.81656 -40.9151,-5.81656 -43.0815,0 -67.3166,15.71057 -92.09303,42.71058 L 873.31899,453.3702 968.09277,602.9155 c 17.79074,27.34335 40.94273,41.28604 78.09403,41.28604 24.7764,0 45.2205,-5.6457 54.9142,-10.32216 l -114.16186,-172.49659 80.77446,-86.19266 133.0082,209.079"
+       style="fill:#000000;fill-rule:nonzero;stroke:none"
+       inkscape:connector-curvature="0" />
+  </g>
+</svg>
