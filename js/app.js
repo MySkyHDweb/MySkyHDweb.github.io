@@ -15,11 +15,16 @@ function stopRec(){if(!rec)return;rec.state!='inactive'&&rec.stop();rec=null;$('
 v.addEventListener('loadedmetadata',()=>{if(cur?.type=='rec'&&v.duration==Infinity){v.addEventListener('timeupdate',()=>{v.currentTime=0;v.play().catch(()=>{})},{once:true});v.currentTime=1e7}});
 function saveRec(r){if(!r)return;const a=document.createElement('a');a.href=r.url??=URL.createObjectURL(r.blob);a.download=(r.name+' '+r.date).replace(/[^\w]+/g,'_')+(r.blob.type.includes('mp4')?'.mp4':'.webm');document.body.append(a);a.click();a.remove();pop('Salvataggio avviato')}
 const recList={type:'list',title:'Registrazioni',rec:1,items:()=>recs.map(r=>item(r.name+' '+r.date,()=>{play({name:r.name,group:'Registrato il '+r.date,type:'rec',url:r.url??=URL.createObjectURL(r.blob)});setFull(true)},{r,c:{group:'Registrato il '+r.date+' · tasto giallo per cancellare'}}))};
-function play(c){if(rec&&c&&c.url!==cur?.url)stopRec();if(!c||cur?.url===c.url&&c.url){cur=c;return}cur=c;hls?.destroy();hls=null;dash?.reset();dash=null;v.loop=c.type!='rec';v.removeAttribute('src');v.load();if(c.id=='skytest')v.poster='assets/test.png';else v.removeAttribute('poster');$('#msg').textContent='';
+function verr(){tv.classList.remove('live');$('#msg').textContent='Formato o canale non disponibile';noSignal()}
+function play(c){if(rec&&c&&c.url!==cur?.url)stopRec();if(!c||cur?.url===c.url&&c.url){cur=c;return}cur=c;hls?.destroy();hls=null;dash?.reset();dash=null;v.loop=false;v.onerror=verr;v.removeAttribute('src');v.load();if(c.id=='skytest')v.poster='assets/test.png';else v.removeAttribute('poster');$('#msg').textContent='';
  if(!c.url){return}
- if(/\.mpd($|\?)/i.test(c.url)){if(!window.dashjs)return $('#msg').textContent='Lettore MPD non caricato';dash=dashjs.MediaPlayer().create();dash.on('error',()=>{$('#msg').textContent='Canale non disponibile (MPD o DRM)';tv.classList.remove('live');noSignal()});dash.initialize(v,c.url,true)}else if(/m3u8/i.test(c.url)&&window.Hls?.isSupported()){hls=new Hls();hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){$('#msg').textContent='Canale non disponibile';noSignal();tv.classList.remove('live')}});hls.loadSource(c.url);hls.attachMedia(v)}else v.src=c.url;
+ const url=c.url.split('|')[0].trim(),fail=m=>{$('#msg').textContent=m;tv.classList.remove('live');noSignal()},
+  why=()=>location.protocol=='https:'&&url.startsWith('http:')?'Canale non disponibile: link HTTP bloccato su pagina HTTPS':'Canale non disponibile';
+ const useHls=()=>{let n=0;hls=new Hls();hls.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;if(n++<3&&d.type==Hls.ErrorTypes.MEDIA_ERROR)hls.recoverMediaError();else if(n<=3&&d.type==Hls.ErrorTypes.NETWORK_ERROR&&!/manifest/i.test(d.details))hls.startLoad();else fail(why())});hls.loadSource(url);hls.attachMedia(v)};
+ if(/\.mpd($|\?)/i.test(url)){if(!window.dashjs)return $('#msg').textContent='Lettore MPD non caricato';dash=dashjs.MediaPlayer().create();dash.on('error',e=>{const code=e.error?.code;fail(code>=100&&code<=115?'Canale protetto da DRM: non riproducibile':why()+(code?' (errore '+code+')':''))});dash.initialize(v,url,true)}
+ else if(/m3u8/i.test(url)&&window.Hls?.isSupported())useHls();
+ else{v.onerror=()=>{v.onerror=verr;if(window.Hls?.isSupported()){v.removeAttribute('src');useHls()}else fail(why())};v.src=url}
  v.play().catch(()=>{})}
-v.onerror=()=>{tv.classList.remove('live');$('#msg').textContent='Formato o canale non disponibile';noSignal()};
 
 const progs=c=>{if(demo)return [];
  return epg.p[c.id]||epg.p[epg.names[(c.tvg||c.name).toLowerCase()]]||[]};
