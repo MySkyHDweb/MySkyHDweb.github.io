@@ -4,7 +4,7 @@
 2. Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
 ## In locale
-`python3 -m http.server 8000`, poi apri http://localhost:8000. Nessuna installazione (HLS.js e dash.js arrivano da CDN; MPD solo senza DRM).
+`python3 -m http.server 8000`, poi apri http://localhost:8000. Nessuna installazione (HLS.js arriva da CDN).
 
 ## Tasti
 Su telefono e tablet compare il telecomando a schermo. Su PC: frecce, Invio (OK), Esc (indietro), Spazio (play/pausa), R G Y B (tasti colorati), M muto, S stop, cifre per il numero canale. A tutto schermo R registra.
