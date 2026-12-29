@@ -45,10 +45,10 @@ const CONF={
  'Televisore':[opt('Formato video',()=>({contain:'Originale',cover:'Zoom',fill:'16:9'})[cfg.fit],d=>cfg.fit=cyc(['contain','cover','fill'],cfg.fit,d)),opt('Schermo intero browser',()=>document.fullscreenElement?'On':'Off',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())],
  'Audio':[opt('Audio',()=>cfg.mute?'Off':'On',()=>cfg.mute=!cfg.mute),opt('Volume',()=>cfg.vol+'%',d=>cfg.vol=Math.max(0,Math.min(100,cfg.vol+d*10)))],
  'Lingua e sottot.':[opt('Lingua audio preferita',()=>(hls?.audioTracks[hls.audioTrack]?.name||'Originale').toUpperCase(),audio),opt('Lingua sottotitoli preferita',()=>hls?.subtitleTracks[hls.subtitleTrack]?.name||'Off',d=>{const n=hls?.subtitleTracks.length||0;if(n)hls.subtitleTrack=(hls.subtitleTrack+1+d+n+1)%(n+1)-1})],
- 'Smart Card Sky':[act_('Inserisci Smart Card (file M3U)',()=>pick(usePlaylist)),act_('Inserisci Smart Card (URL)',()=>fromUrl('URL della playlist M3U',usePlaylist)),act_('Rimuovi Smart Card',()=>removeList('m3u'))],
+ 'Smart Card Sky':[act_('Inserisci Smart Card (file M3U)',()=>pick(usePlaylist)),act_('Inserisci Smart Card (URL)',()=>fromUrl('URL della lista Smart Card',usePlaylist)),act_('Rimuovi Smart Card',()=>removeList('m3u'))],
  'Digitale terrestre':[act_('Sintonizza canali (file M3U)',()=>pick(useDtt)),act_('Sintonizza canali (URL)',()=>fromUrl('URL della lista DTT',useDtt)),act_('Rimuovi canali DTT',()=>removeList('dtt'))],
  'Linea dati':[act_('Guida XMLTV da file',()=>pick(useEpg)),act_('Guida XMLTV da URL',()=>fromUrl('URL della guida XMLTV',useEpg))],
- 'Imposta My Sky':[act_('Aggiungi località meteo',addPlace),act_('Ripeti configurazione iniziale',()=>{stack=[];S={type:'setup',step:1};draw()}),act_('Informazioni',()=>pop('My Sky HD Web. Progetto amatoriale non affiliato a Sky. Meteo: Open-Meteo.com'))]};
+ 'Imposta My Sky':[act_('Aggiungi località meteo',addPlace),act_('Ripeti configurazione iniziale',()=>{stack=[];S={type:'setup',step:1};draw()}),act_('Informazioni',()=>pop('My Sky HD Web. Ricostruzione amatoriale non ufficiale, non affiliata a Sky. Meteo: Open-Meteo.com'))]};
 const DESC=['Regola il formato video e la visualizzazione a schermo intero','Regola l\'audio e il volume del tuo decoder','Scegli la lingua audio e i sottotitoli preferiti','Inserisci la tua Smart Card Sky (lista IPTV Sky)','Sintonizza i canali del digitale terrestre (lista IPTV DTT)','Carica la guida TV','Personalizza il tuo My Sky'];
 const confRows=(c,sel)=>`<div class="a rows">${Object.values(CONF)[c].map((r,k)=>`<div class="bar ${k==sel?'sel':''}" data-row="${k}"><span>${r.l}</span><span><b data-d="-1">◀</b><em>${esc(r.val())}</em><b data-d="1">▶</b></span></div>`).join('')}</div>`;
 const confHints=()=>hints([['#c22','On Demand'],['#999','Diagnostica'],['#e8c030','Dati decoder'],['#27d','Novità Sky']]);
@@ -61,10 +61,10 @@ const MENU=[
  ()=>[sub('Sky Meteo 24',{type:'meteo',day:0})],
  ()=>Object.keys(CONF).map((n,k)=>item(n,()=>open({type:'conf',c:k})))];
 
-const ask_=async q=>typeof ask=='function'?ask(q):prompt(q);
+const ask_=async q=>ask(q);
 function pop(t){$('#pop').innerHTML=t?`<header>AVVISO</header><p>${esc(t)}</p><footer><b>ESC</b>Chiudi</footer>`:''}
 function pick(f){const i=$('#file');i.value='';i.onchange=async()=>{try{await f(await i.files[0].text())}catch(e){pop(e.message)}};i.click()}
-async function fromUrl(q,f){const u=prompt(q);if(!u)return;pop('Caricamento…');try{const r=await fetch(u);if(!r.ok)throw Error('Errore HTTP '+r.status);await f(await r.text())}catch(e){pop('Impossibile caricare: '+e.message+'. Se il server blocca il browser (CORS), scarica il file e caricalo.')}}
+async function fromUrl(q,f){const u=await ask(q);if(!u)return;pop('Caricamento…');try{const r=await fetch(u);if(!r.ok)throw Error('Errore HTTP '+r.status);await f(await r.text())}catch(e){pop('Impossibile caricare: '+e.message+'. Se il server blocca il browser (CORS), scarica il file e caricalo.')}}
 let sky=[],dtt=[];
 const rebuild=()=>{const a=[...sky,...dtt];demo=!a.length;chans=demo?DEMO:a};
 const chNum=c=>c?.dtt?5001+dtt.indexOf(c):101+Math.max(0,(sky.length?sky:DEMO).indexOf(c));
@@ -73,7 +73,7 @@ async function usePlaylist(x){sky=parseM3U(x);rebuild();await DB.set('m3u',x);pl
 async function useDtt(x){dtt=parseDtt(x);rebuild();await DB.set('dtt',x);play(dtt[0]);if(S.type=='setup')return draw();pop('Ricerca completata: '+dtt.length+' canali del digitale terrestre')}
 async function removeList(key){if(key=='dtt')dtt=[];else sky=[];await DB.set(key,'');rebuild();play(chans[0]);pop(key=='dtt'?'Canali del digitale terrestre rimossi':'Smart Card rimossa')}
 async function useEpg(t){epg=parseXMLTV(t);await DB.set('xml',t);pop('Guida TV caricata')}
-async function addPlace(){const q=prompt('Nome della località');if(!q)return;try{const d=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?language=it&count=1&name='+encodeURIComponent(q))).json(),r=d.results?.[0];if(!r)return pop('Località non trovata');places=[CITY(r.name,r.latitude,r.longitude),...places].slice(0,3);save('places',places);pop(r.name+' salvata')}catch{pop('Ricerca non disponibile')}}
+async function addPlace(){const q=await ask('Nome della località');if(!q)return;try{const d=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?language=it&count=1&name='+encodeURIComponent(q))).json(),r=d.results?.[0];if(!r)return pop('Località non trovata');places=[CITY(r.name,r.latitude,r.longitude),...places].slice(0,3);save('places',places);pop(r.name+' salvata')}catch{pop('Ricerca non disponibile')}}
 function toggleFav(c){if(!c)return;favs=favs.includes(c.name)?favs.filter(n=>n!=c.name):[...favs,c.name];save('favs',favs);pop((favs.includes(c.name)?'Aggiunto ai':'Rimosso dai')+' preferiti')}
 
 const tabs=(a=S.tab||0)=>`<div class="a bar top on" data-tab="${a}">${TABS[a]}</div><div class="a bar top rest">${[1,2,3,4].map(i=>(a+i)%TABS.length).map(k=>`<span data-tab="${k}">${TABS[k]}</span>`).join('')}</div>`;
@@ -86,7 +86,7 @@ const endSetup=(tab,type)=>{save('setup',1);stack=[];S={type:'menu',tab,i:0};if(
 function setupKey(k){const n=S.step;
  if(n<3&&k=='ok')S.step++;
  else if(n==3){if(k=='left'||k=='right')S.no=!S.no;else if(k=='ok')S.step=4;else if(k=='info')return pop('Liste, preferiti e registrazioni restano in questo browser. Il meteo invia a Open-Meteo solo la località richiesta.')}
- else if(n==4){if(k=='ok')S.step=5;else if(k=='yellow')return pick(usePlaylist);else if(k=='green')return fromUrl('URL della playlist M3U',usePlaylist)}
+ else if(n==4){if(k=='ok')S.step=5;else if(k=='yellow')return pick(usePlaylist);else if(k=='green')return fromUrl('URL della lista Smart Card',usePlaylist)}
  else if(n==5){if(k=='ok'){S.step=6;setTimeout(()=>{if(S.step==6){S.step=7;draw();setTimeout(()=>{if(S.step==7){S.step=8;draw()}},1800)}},2600)}else if(k=='yellow')return pick(useDtt);else if(k=='green')return fromUrl('URL della lista DTT',useDtt)}
  else if(n==8){if(k=='green')return endSetup(0,'guide');if(k=='red')return endSetup(2);if(k=='back'||k=='ok')return endSetup(0)}
  if(k=='back'&&n>1&&n<7)S.step--;draw()}
@@ -217,3 +217,5 @@ const fit=()=>{const side=touch&&innerWidth>innerHeight,w=innerWidth-(side?280:0
  document.body.className=side?'side':'';tv.style.left=w/2+'px';tv.style.top=(touch&&!side?360*s+20:h/2)+'px';tv.style.transform=`translate(-50%,-50%) scale(${s})`};onresize=fit;fit();
 setInterval(()=>{$('#clock').textContent=hm(Date.now())},1000);
 (async()=>{try{const m=await DB.get('m3u'),d=await DB.get('dtt'),x=await DB.get('xml');if(m)sky=parseM3U(m);if(d)dtt=parseDtt(d);rebuild();if(x)epg=parseXMLTV(x);recs=await DB.get('recs')||[]}catch{}S=load('setup',0)?{type:'menu',tab:0,i:0}:{type:'setup',step:1};play(chans[0]);applyCfg();v.muted=true;draw()})();
+
+function ask(q){return new Promise(ok=>{const p=$('#pop');p.innerHTML='<div></div><input style="width:100%;font:inherit;margin-top:12px">';p.firstChild.textContent=q+' (Invio conferma, Esc annulla)';const i=p.querySelector('input');i.focus();i.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter'||e.key=='Escape'){const x=e.key=='Enter'?i.value.trim():'';p.textContent='';i.blur();ok(x)}}})}
